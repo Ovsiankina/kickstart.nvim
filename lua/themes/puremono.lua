@@ -1,4 +1,5 @@
--- puremono — pure port of kdheepak/monochrome.nvim (Default style). No accent.
+-- puremono — kdheepak/monochrome.nvim (Default style), re-toned for readability.
+-- No accent. Same ramp as venommono, minus the red.
 -- (named puremono, not `monochrome`, because base46 ships its own `monochrome`
 --  theme which would otherwise shadow this file.)
 -- See lua/lib/monochrome_base.lua for the palette + per-group mapping.

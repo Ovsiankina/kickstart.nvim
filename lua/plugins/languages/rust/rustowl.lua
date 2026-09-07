@@ -26,8 +26,8 @@ return {
     version = '*',
     -- build = 'cargo binstall rustowl',
     ft = 'rust',
-    enabled = true,
+    enabled = false,
     opts = {
-        auto_enable = true,
+        auto_enable = false,
     },
 }

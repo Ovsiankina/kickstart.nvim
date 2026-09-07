@@ -27,10 +27,10 @@ local options = {
         },
         hl_override = {
             LineNr = {
-                fg = '#FFA500', -- orange (hex code)
+                fg = '#ff4a42',
             },
             CursorLineNr = {
-                fg = '#FFA500', -- same or brighter orange
+                fg = '#ff4a42',
                 bold = true,
             },
             -- NOTE: red accents now live in the `venommono` theme itself

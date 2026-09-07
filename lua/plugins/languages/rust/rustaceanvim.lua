@@ -63,6 +63,25 @@ return {
             vim.g.rust_analyzer_disabled = false
             vim.cmd.edit() -- re-trigger filetype/attach on current buffer
         end, { desc = 'Re-enable rust-analyzer for this session' })
+
+        -- Toggle rust-analyzer checkOnSave at runtime. Kills the
+        -- clippy/check build storm on every save in huge workspaces
+        -- (e.g. Bevy) without restarting the LSP — goto/hover/refs
+        -- keep working off the existing index.
+        vim.api.nvim_create_user_command('RustCheckOnSaveToggle', function()
+            for _, client in ipairs(vim.lsp.get_clients { name = 'rust-analyzer' }) do
+                local settings = client.config.settings
+                settings['rust-analyzer'] = settings['rust-analyzer'] or {}
+                local current = settings['rust-analyzer'].checkOnSave
+                if current == nil then
+                    current = true -- rust-analyzer default
+                end
+                settings['rust-analyzer'].checkOnSave = not current
+                client.config.settings = settings
+                client:notify('workspace/didChangeConfiguration', { settings = settings })
+                vim.notify('rust-analyzer checkOnSave = ' .. tostring(not current))
+            end
+        end, { desc = 'Toggle rust-analyzer checkOnSave' })
     end,
 }
 
