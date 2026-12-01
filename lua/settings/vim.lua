@@ -174,11 +174,38 @@ M.keymaps = function()
     -- Prevent me from opening the cmd history ever again
     vim.keymap.set('n', 'q:', '<Nop>')
 
-    -- NOTE: Some terminals have colliding keymaps or are not able to send distinct keycodes
-    -- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "Move window to the left" })
-    -- vim.keymap.set("n", "<C-S-l>", "<C-w>L", { desc = "Move window to the right" })
-    -- vim.keymap.set("n", "<C-S-j>", "<C-w>J", { desc = "Move window to the lower" })
-    -- vim.keymap.set("n", "<C-S-k>", "<C-w>K", { desc = "Move window to the upper" })
+    -- Resize splits with CTRL+SHIFT+<hjkl>, mirroring herdr's Alt+Shift+hjkl.
+    -- Needs a terminal that sends distinct keycodes (kitty releases these via
+    -- `no_op` in kitty.conf).
+    --
+    -- Directional: the key moves the divider in its direction, like herdr.
+    -- A plain `vertical resize -5` only shrinks the current window, which moves
+    -- the divider left from the left window but RIGHT from the right window.
+    -- So: grow toward the key when a neighbour exists on that side's axis
+    -- (right/below), otherwise invert, since we're dragging our left/top edge.
+    local function directional_resize(key)
+        local step = 5
+        local vertical = key == 'h' or key == 'l'
+        local has_next = vim.fn.winnr(vertical and 'l' or 'j') ~= vim.fn.winnr()
+        local delta = (key == 'l' or key == 'j') and step or -step
+        if not has_next then
+            delta = -delta
+        end
+        vim.cmd(
+            string.format('%sresize %+d', vertical and 'vertical ' or '', delta)
+        )
+    end
+
+    for key, desc in pairs {
+        h = 'Move split divider left',
+        j = 'Move split divider down',
+        k = 'Move split divider up',
+        l = 'Move split divider right',
+    } do
+        vim.keymap.set('n', '<C-S-' .. key .. '>', function()
+            directional_resize(key)
+        end, { desc = desc })
+    end
 
     local aliases = {
         W = 'w',
