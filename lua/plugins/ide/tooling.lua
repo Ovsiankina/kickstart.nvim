@@ -14,6 +14,9 @@ local M = {}
 M.mason_packages = {
     -- See `:help lspconfig-all` for a list of all the pre-configured LSPs
     lsp = {
+        -- TODO: regenerate compile_commands.json on save of C++ files, so clangd sees
+        -- kmr.hpp: run kmr_v3/scripts/compile-db.sh (bear + cargo). Not decided yet:
+        -- on every save (slow) or as a manual keymap.
         clangd = {
             cmd = {
                 'clangd',
@@ -229,6 +232,7 @@ M.manual_lsp = {
 M.excluded_packages = {
     'rust_analyzer', -- Already called by rustaceanvim
     'ts_ls', -- Use vtsls only; mason auto-enables the installed ts_ls otherwise -> duplicate clients
+    'ltex', -- On demand only: `:lsp enable ltex` (config still registered via vim.lsp.config)
 }
 
 M.linters_by_ft = function(lint)

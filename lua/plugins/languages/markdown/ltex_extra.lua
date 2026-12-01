@@ -29,6 +29,20 @@ local data_path = vim.fn.stdpath 'config' .. '/spell/ltex'
 return {
     'barreiroleo/ltex_extra.nvim',
     ft = { 'markdown', 'tex' },
+    keys = {
+        {
+            '<leader>tl',
+            function()
+                -- ltex is excluded from mason auto-enable (tooling.lua); start it on demand.
+                -- enable(false) also stops running clients.
+                local on = not vim.lsp.is_enabled 'ltex'
+                vim.lsp.enable('ltex', on)
+                vim.notify('LTeX ' .. (on and 'enabled' or 'disabled'), vim.log.levels.INFO)
+            end,
+            ft = { 'markdown', 'tex' },
+            desc = 'Toggle [L]tex',
+        },
+    },
     config = function()
         -- ltex_extra's fs.mkdir uses uv.fs_mkdir, which is NON-recursive. If any
         -- parent (spell/, or ltex/) is missing it returns false, then check_dir
